@@ -3,118 +3,63 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <time.h>
-
-bool clearBuffer()
-{
-    bool isValidChar = true;
-    if (getchar() != '\n')
-    {
-        puts("Valor inválido!");
-
-        isValidChar = false;
-
-        while (getchar() != '\n')
-            ;
-    }
-
-    return isValidChar;
-}
-
-void readValue(double *pointer, char const *info)
-{
-    bool isGreaterThanZero;
-    do
-    {
-        printf("Entre com o %s valor:  (maior que zero e número) -> ", info);
-        scanf("%lf", pointer);
-        isGreaterThanZero = *pointer > 0;
-
-    } while (!isGreaterThanZero);
-
-    printf("%s valor: %f\n", info, *pointer);
-}
-
-int contains(char arr[], size_t length, char value)
-{
-    for (size_t i = 0; i < length; i++)
-    {
-        if (arr[i] == value)
-            return 1;
-    }
-
-    return 0;
-}
-
-void readOperation(char *pointer)
-{
-    char signals[] = {'+', '-', '*', '/'};
-    size_t length = 4;
-
-    bool isValidChar;
-    bool isValidSignal;
-    do
-    {
-        printf("Entre com o sinal do operador: ");
-        for (size_t i = 0; i < length; i++)
-        {
-            printf("%c", signals[i]);
-            if (i != length - 1)
-                printf(" ou ");
-            else 
-               printf(" -> ");
-        }
-
-        scanf(" %c", pointer);
-
-        isValidChar = clearBuffer();
-        isValidSignal = contains(signals, length, *pointer);
-
-    } while (!isValidChar || !isValidSignal);
-}
+#include <ctype.h>
+#include <string.h>
 
 int main()
 {
-    srand(time(0));
-    printf("%d\n", rand() % 100);
+    char secretWord[4] = "NAO";
     
+    char hangman[5] = "_ _ _";
+    int length = strlen(hangman);
 
-    double first, second;
-    double *ptrFirst = &first, *ptrSecond = &second;
+    int attempts = 6;
 
-    char const *ptrInfoFirst = "primeiro", *ptrInfoSecond = "segundo";
+    bool isHangman = false;
+    bool isWin = false;
 
-    char operation;
-    char *ptrOperation = &operation;
+    char attempt;
+    char *attemptPtr = &attempt;
 
-    readValue(ptrFirst, ptrInfoFirst);
-    readValue(ptrSecond, ptrInfoSecond);
-
-    readOperation(ptrOperation);
-
-    double result;
-    double *ptrResult = &result;
-
-    switch (operation)
+    puts("Forca!!!");
+    do
     {
-    case '+':
-        *ptrResult = first + (double) second;
-        break;
-    case '-':
-        *ptrResult = first - second;
-        break;
-    case '*':
-        *ptrResult = first * second;
-        break;
-    case '/':
-        if (second == 0)
+        printf("Tentativas restantes: %d\n", attempts);
+
+        printf("Estado atual: ");
+        for (int i = 0; i < length; i++)
         {
-            printf("Divisão por zero inválida!!");
-            return 1;
+            printf("%c", hangman[i]);
         }
-        *ptrResult = first / second;
-        break;
 
-    }
+        printf("\nSeu chute: ");
+        scanf("%c", attemptPtr);
 
-    printf("Result: %.2f", result);
+        *attemptPtr = toupper(*attemptPtr);
+
+        for (int i = 0; i < length; i++)
+        {
+            if (attempt == secretWord[i] && hangman[i * 2] != attempt)
+            {
+                hangman[i * 2] = attempt;
+                printf("Na mosca! ");
+                break;
+            }
+        }
+
+        while (getchar() != '\n')
+        {
+        };
+
+        --attempts;
+        
+        isHangman = attempts == 0;
+        isWin = strchr(hangman, (int) '_') == NULL;
+
+    } while (!isHangman && !isWin);
+
+    strcpy(hangman, secretWord);
+    
+    if (isWin) printf ("Ganhou, palavra: %s", hangman);
+    else printf ("Perdeu, palavra: %s", hangman);
 }
